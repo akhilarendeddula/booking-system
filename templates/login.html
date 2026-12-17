@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Login — Movie Magic{% endblock %}
+
+{% block extra_css %}
+<style>
+  .auth-wrap {
+    max-width: 440px;
+    margin: 28px auto;
+    padding: 32px;
+  }
+  .auth-wrap h1 { font-size: 1.7rem; margin-bottom: 6px; }
+  .auth-sub { color: var(--muted); font-size: 0.92rem; margin-bottom: 24px; }
+  .pw-row { position: relative; }
+  .pw-toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .pw-toggle:hover { color: var(--text); }
+  .auth-footer {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .auth-footer a { color: var(--gold); font-weight: 600; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card auth-wrap">
+  <h1>Welcome back</h1>
+  <p class="auth-sub">Sign in to book seats and view your booking history.</p>
+
+  <form method="post">
+    <input type="hidden" name="next" value="{{ next_url }}">
+
+    <div class="form-group">
+      <label class="form-label" for="email">Email Address</label>
+      <input type="email" id="email" name="email" class="form-control" required placeholder="alex@example.com" value="{{ request.form.get('email', '') }}">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="password">Password</label>
+      <div class="pw-row">
+        <input type="password" id="password" name="password" class="form-control" required placeholder="Enter your password" style="padding-right: 64px;">
+        <button type="button" class="pw-toggle" id="togglePw">Show</button>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 6px;">Sign In</button>
+  </form>
+
+  <div class="auth-footer">
+    New to Movie Magic? <a href="{{ url_for('register') }}">Create an account</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const toggleBtn = document.getElementById('togglePw');
+  const pwInput = document.getElementById('password');
+  toggleBtn.addEventListener('click', () => {
+    const isHidden = pwInput.type === 'password';
+    pwInput.type = isHidden ? 'text' : 'password';
+    toggleBtn.textContent = isHidden ? 'Hide' : 'Show';
+  });
+</script>
+{% endblock %}

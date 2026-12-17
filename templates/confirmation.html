@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Booking Confirmed {{ booking.booking_id }} — Movie Magic{% endblock %}
+
+{% block extra_css %}
+<style>
+  .confirm-wrap {
+    max-width: 680px;
+    margin: 18px auto;
+  }
+  .success-banner {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 24px;
+    border-radius: 14px;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    margin-bottom: 22px;
+  }
+  .check-circle {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--success);
+    color: #052e16;
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+
+  .ticket-card { overflow: hidden; }
+  .ticket-top {
+    padding: 26px 28px;
+    background: linear-gradient(135deg, rgba(229, 9, 20, 0.25), rgba(17, 24, 39, 0.96));
+    border-bottom: 2px dashed rgba(255, 255, 255, 0.14);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .ref-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold); }
+  .ref-code { font-size: 1.65rem; font-weight: 800; letter-spacing: 0.04em; }
+
+  .ticket-body {
+    padding: 26px 28px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+  }
+  .field-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .field-val { font-size: 1.02rem; font-weight: 600; margin-top: 2px; }
+  .seat-list { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .seat-tag {
+    padding: 4px 11px;
+    border-radius: 8px;
+    background: rgba(229, 9, 20, 0.2);
+    border: 1px solid rgba(229, 9, 20, 0.45);
+    font-weight: 700;
+    font-size: 0.88rem;
+  }
+  .ticket-actions {
+    padding: 18px 28px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .sns-note { font-size: 0.85rem; color: var(--muted); }
+
+  @media (max-width: 560px) {
+    .ticket-body { grid-template-columns: 1fr; }
+  }
+  @media print {
+    header, footer, .ticket-actions, .success-banner a { display: none !important; }
+    body { background: #fff; color: #000; }
+    .card { box-shadow: none; border: 1px solid #ccc; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="confirm-wrap">
+  <div class="success-banner">
+    <div class="check-circle">&#10003;</div>
+    <div>
+      <h1 style="font-size: 1.3rem;">Booking Confirmed!</h1>
+      <p style="color: #d1fae5; font-size: 0.92rem;">
+        Your seats are locked and ready for {{ booking.movie_title }}.
+      </p>
+    </div>
+  </div>
+
+  <div class="card ticket-card">
+    <div class="ticket-top">
+      <div>
+        <div class="ref-label">Booking Reference</div>
+        <div class="ref-code">{{ booking.booking_id }}</div>
+      </div>
+      <span class="badge" style="background: rgba(16, 185, 129, 0.2); color: #6ee7b7;">
+        {{ booking.status }}
+      </span>
+    </div>
+
+    <div class="ticket-body">
+      <div>
+        <div class="field-label">Movie</div>
+        <div class="field-val">{{ booking.movie_title }}</div>
+      </div>
+      <div>
+        <div class="field-label">Theater &amp; Screen</div>
+        <div class="field-val">{{ booking.theater }} ({{ booking.screen }})</div>
+      </div>
+      <div>
+        <div class="field-label">Date &amp; Time</div>
+        <div class="field-val">{{ booking.show_date }} at {{ booking.show_time }}</div>
+      </div>
+      <div>
+        <div class="field-label">Total Paid</div>
+        <div class="field-val">${{ "%.2f"|format(booking.total_amount|float) }}</div>
+      </div>
+      <div style="grid-column: 1 / -1;">
+        <div class="field-label">Reserved Seats ({{ booking.seats|length }})</div>
+        <div class="seat-list">
+          {% for seat in booking.seats %}
+            <span class="seat-tag">{{ seat }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      <div style="grid-column: 1 / -1;">
+        <div class="field-label">Booked By</div>
+        <div class="field-val">{{ booking.user_name }} ({{ booking.user_email }})</div>
+      </div>
+    </div>
+
+    <div class="ticket-actions">
+      <span class="sns-note">
+        {% if notified %}
+          SNS notification dispatched to <strong>{{ booking.user_email }}</strong>.
+        {% else %}
+          Present reference <strong>{{ booking.booking_id }}</strong> at theater entry.
+        {% endif %}
+      </span>
+      <div style="display:flex; gap:10px;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">Print Ticket</button>
+        <a href="{{ url_for('my_bookings') }}" class="btn btn-primary btn-sm">My Bookings</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Create Account — Movie Magic{% endblock %}
+
+{% block extra_css %}
+<style>
+  .auth-wrap {
+    max-width: 460px;
+    margin: 24px auto;
+    padding: 32px;
+  }
+  .auth-wrap h1 { font-size: 1.7rem; margin-bottom: 6px; }
+  .auth-sub { color: var(--muted); font-size: 0.92rem; margin-bottom: 24px; }
+  .auth-footer {
+    margin-top: 20px;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .auth-footer a { color: var(--gold); font-weight: 600; }
+  .client-err { color: #fca5a5; font-size: 0.84rem; margin-top: 6px; display: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card auth-wrap">
+  <h1>Create your account</h1>
+  <p class="auth-sub">Join Movie Magic to reserve seats and track your tickets.</p>
+
+  <form method="post" id="registerForm" novalidate>
+    <div class="form-group">
+      <label class="form-label" for="name">Full Name</label>
+      <input type="text" id="name" name="name" class="form-control" required minlength="2" placeholder="Alex Rivera" value="{{ request.form.get('name', '') }}">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="email">Email Address</label>
+      <input type="email" id="email" name="email" class="form-control" required placeholder="alex@example.com" value="{{ request.form.get('email', '') }}">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="password">Password</label>
+      <input type="password" id="password" name="password" class="form-control" required minlength="6" placeholder="At least 6 characters">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="confirm_password">Confirm Password</label>
+      <input type="password" id="confirm_password" name="confirm_password" class="form-control" required minlength="6" placeholder="Re-enter password">
+      <div class="client-err" id="matchError">Passwords do not match.</div>
+    </div>
+
+    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 6px;">Create Account</button>
+  </form>
+
+  <div class="auth-footer">
+    Already have an account? <a href="{{ url_for('login') }}">Sign in</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const regForm = document.getElementById('registerForm');
+  const pw = document.getElementById('password');
+  const cpw = document.getElementById('confirm_password');
+  const matchErr = document.getElementById('matchError');
+
+  function checkMatch() {
+    if (cpw.value && pw.value !== cpw.value) {
+      matchErr.style.display = 'block';
+      return false;
+    }
+    matchErr.style.display = 'none';
+    return true;
+  }
+
+  pw.addEventListener('input', checkMatch);
+  cpw.addEventListener('input', checkMatch);
+
+  regForm.addEventListener('submit', (e) => {
+    if (!checkMatch()) {
+      e.preventDefault();
+      cpw.focus();
+    }
+  });
+</script>
+{% endblock %}

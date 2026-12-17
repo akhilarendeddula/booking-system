@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}My Bookings — Movie Magic{% endblock %}
+
+{% block extra_css %}
+<style>
+  .head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .head-row h1 { font-size: 1.9rem; }
+  .bookings-list { display: flex; flex-direction: column; gap: 16px; }
+  .booking-item {
+    padding: 22px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+  .booking-main h2 { font-size: 1.2rem; margin-bottom: 4px; }
+  .booking-meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 10px; }
+  .seat-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .seat-pill {
+    padding: 2px 9px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .booking-right {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+  .ref-badge { font-family: monospace; color: var(--gold); font-size: 0.92rem; font-weight: 700; }
+  .total-amt { font-size: 1.15rem; font-weight: 800; }
+
+  @media (max-width: 600px) {
+    .booking-right { align-items: flex-start; text-align: left; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="head-row">
+  <div>
+    <h1>My Bookings</h1>
+    <p style="color: var(--muted);">Booking history for {{ current_user.email }}</p>
+  </div>
+  <a href="{{ url_for('movies') }}" class="btn btn-primary btn-sm">Book Another Movie</a>
+</div>
+
+{% if bookings %}
+<div class="bookings-list">
+  {% for b in bookings %}
+    <article class="card booking-item">
+      <div class="booking-main">
+        <h2>{{ b.movie_title }}</h2>
+        <div class="booking-meta">
+          {{ b.theater }} ({{ b.screen }}) &bull; {{ b.show_date }} at {{ b.show_time }}
+        </div>
+        <div class="seat-pills">
+          {% for s in b.seats %}
+            <span class="seat-pill">{{ s }}</span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="booking-right">
+        <span class="ref-badge">{{ b.booking_id }}</span>
+        <span class="total-amt">${{ "%.2f"|format(b.total_amount|float) }}</span>
+        <a href="{{ url_for('confirmation', booking_id=b.booking_id) }}" class="btn btn-secondary btn-sm">View Ticket</a>
+      </div>
+    </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card" style="padding: 40px; text-align: center;">
+  <h3 style="margin-bottom: 8px;">You haven't booked any tickets yet</h3>
+  <p style="color: var(--muted); margin-bottom: 18px;">
+    Browse our current lineup and pick your favorite seats.
+  </p>
+  <a href="{{ url_for('movies') }}" class="btn btn-primary">Explore Movies</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Movies — Movie Magic{% endblock %}
+
+{% block extra_css %}
+<style>
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
+  .page-header h1 { font-size: 1.9rem; letter-spacing: -0.02em; }
+  .page-header p { color: var(--muted); font-size: 0.94rem; }
+
+  .filter-bar {
+    padding: 18px;
+    margin-bottom: 26px;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+  }
+  .movies-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    gap: 22px;
+  }
+  .movie-card {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.18s ease, border-color 0.18s ease;
+  }
+  .movie-card:hover { transform: translateY(-4px); border-color: rgba(255, 255, 255, 0.22); }
+  .poster {
+    height: 170px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .poster-top { display: flex; justify-content: space-between; align-items: center; }
+  .rating-pill {
+    background: rgba(0, 0, 0, 0.65);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+  .poster-title { font-size: 1.22rem; font-weight: 800; }
+  .movie-body { padding: 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .movie-meta { display: flex; gap: 8px; flex-wrap: wrap; font-size: 0.82rem; color: var(--muted); }
+  .movie-desc { color: #cbd5e1; font-size: 0.9rem; flex: 1; }
+  .movie-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  @media (max-width: 860px) {
+    .filter-bar { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 540px) {
+    .filter-bar { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Explore Movies</h1>
+    <p>Showing {{ movies|length }} movie{{ '' if movies|length == 1 else 's' }} available for booking</p>
+  </div>
+  {% if filters.q or filters.genre or filters.language %}
+    <a href="{{ url_for('movies') }}" class="btn btn-secondary btn-sm">Clear Filters</a>
+  {% endif %}
+</div>
+
+<form method="get" class="card filter-bar" id="filterForm">
+  <div>
+    <label class="form-label" for="q">Search</label>
+    <input type="text" id="q" name="q" class="form-control" placeholder="Title, theater, or keyword..." value="{{ filters.q }}">
+  </div>
+
+  <div>
+    <label class="form-label" for="genre">Genre</label>
+    <select id="genre" name="genre" class="form-control auto-submit">
+      <option value="">All Genres</option>
+      {% for g in genres %}
+        <option value="{{ g }}" {% if filters.genre == g %}selected{% endif %}>{{ g }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div>
+    <label class="form-label" for="language">Language</label>
+    <select id="language" name="language" class="form-control auto-submit">
+      <option value="">All Languages</option>
+      {% for lang in languages %}
+        <option value="{{ lang }}" {% if filters.language == lang %}selected{% endif %}>{{ lang }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div>
+    <label class="form-label" for="sort">Sort By</label>
+    <select id="sort" name="sort" class="form-control auto-submit">
+      <option value="rating" {% if filters.sort == 'rating' %}selected{% endif %}>Top Rated</option>
+      <option value="price_asc" {% if filters.sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+      <option value="price_desc" {% if filters.sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+      <option value="title" {% if filters.sort == 'title' %}selected{% endif %}>Title (A-Z)</option>
+    </select>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Apply</button>
+</form>
+
+{% if movies %}
+<div class="movies-grid">
+  {% for movie in movies %}
+    <article class="card movie-card">
+      <div class="poster" style="background: linear-gradient(155deg, {{ movie.accent or '#e50914' }}55, #0b1120 85%);">
+        <div class="poster-top">
+          <span class="badge">{{ movie.genre }}</span>
+          <span class="rating-pill">&#9733; {{ movie.rating }}</span>
+        </div>
+        <div class="poster-title">{{ movie.title }}</div>
+      </div>
+      <div class="movie-body">
+        <div class="movie-meta">
+          <span>{{ movie.language }}</span>
+          <span>&bull;</span>
+          <span>{{ movie.duration_mins }} min</span>
+          <span>&bull;</span>
+          <span>{{ movie.showtimes|length }} showtime{{ '' if movie.showtimes|length == 1 else 's' }}</span>
+        </div>
+        <p class="movie-desc">{{ movie.description[:110] }}{% if movie.description|length > 110 %}...{% endif %}</p>
+        <div class="movie-foot">
+          <strong>${{ "%.2f"|format(movie.price|float) }}</strong>
+          <a href="{{ url_for('movie_detail', movie_id=movie.movie_id) }}" class="btn btn-primary btn-sm">Showtimes</a>
+        </div>
+      </div>
+    </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card" style="padding: 36px; text-align: center;">
+  <h3 style="margin-bottom: 8px;">No matching movies found</h3>
+  <p style="color: var(--muted); margin-bottom: 16px;">Try clearing your search or choosing another genre.</p>
+  <a href="{{ url_for('movies') }}" class="btn btn-secondary">Reset Search</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.querySelectorAll('.auto-submit').forEach((sel) => {
+    sel.addEventListener('change', () => document.getElementById('filterForm').submit());
+  });
+</script>
+{% endblock %}
